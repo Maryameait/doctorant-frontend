@@ -1,0 +1,134 @@
+<div class="container mt-4">
+  <!-- En-tête -->
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="page-title">
+        <i class="bi bi-people-fill me-2"></i>
+        Liste des Utilisateurs
+      </h2>
+    </div>
+  </div>
+
+  <!-- Filtres et recherche -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <!-- Barre de recherche -->
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par nom, prénom ou email..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()">
+          </div>
+        </div>
+
+        <!-- Filtre par rôle -->
+        <div class="col-md-4">
+          <select
+            class="form-select"
+            [(ngModel)]="selectedRole"
+            (change)="onRoleFilterChange()">
+            <option value="ALL">Tous les rôles</option>
+            <option *ngFor="let role of roles" [value]="role">
+              {{ roleLabels[role] }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Bouton actualiser -->
+        <div class="col-md-2">
+          <button
+            class="btn btn-outline-primary w-100"
+            (click)="loadUsers()"
+            [disabled]="isLoading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message de chargement -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3 text-muted">Chargement des utilisateurs...</p>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Liste des utilisateurs -->
+  <div *ngIf="!isLoading && !errorMessage">
+    <!-- Compteur de résultats -->
+    <div class="alert alert-info d-flex align-items-center mb-3" *ngIf="filteredUsers.length > 0">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      <span>
+        {{ filteredUsers.length }} utilisateur(s) trouvé(s)
+        <span *ngIf="searchTerm || selectedRole !== 'ALL'"> sur {{ users.length }} au total</span>
+      </span>
+    </div>
+
+    <!-- Aucun résultat -->
+    <div *ngIf="filteredUsers.length === 0" class="text-center my-5">
+      <i class="bi bi-inbox display-1 text-muted"></i>
+      <p class="mt-3 text-muted">Aucun utilisateur trouvé</p>
+      <button class="btn btn-primary" routerLink="/users/new">
+        <i class="bi bi-person-plus-fill me-2"></i>
+        Ajouter un utilisateur
+      </button>
+    </div>
+
+    <!-- Grille des cartes utilisateurs -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <div class="col" *ngFor="let user of filteredUsers">
+        <div class="card user-card h-100 shadow-sm">
+          <div class="card-body">
+            <!-- Badge de rôle -->
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span [class]="'badge ' + getRoleBadgeClass(user.role)">
+                <i [class]="'bi ' + getRoleIcon(user.role) + ' me-1'"></i>
+                {{ roleLabels[user.role] }}
+              </span>
+              <span class="text-muted small">#{{ user.id }}</span>
+            </div>
+
+            <!-- Informations utilisateur -->
+            <h5 class="card-title mb-3">
+              <i class="bi bi-person-circle me-2 text-primary"></i>
+              {{ user.prenom }} {{ user.nom }}
+            </h5>
+
+            <div class="user-info">
+              <p class="mb-2">
+                <i class="bi bi-envelope-fill text-muted me-2"></i>
+                <small>{{ user.email }}</small>
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card-footer bg-transparent">
+            <button
+              class="btn btn-outline-primary btn-sm w-100"
+              [routerLink]="['/users', user.id]">
+              <i class="bi bi-eye-fill me-1"></i>
+              Voir détails
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<div class="container mt-4">
+  <!-- Bouton retour -->
+  <div class="mb-3">
+    <button class="btn btn-outline-secondary" (click)="goBack()">
+      <i class="bi bi-arrow-left me-2"></i>
+      Retour à la liste
+    </button>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3 text-muted">Chargement des détails...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Détails de l'utilisateur -->
+  <div *ngIf="user && !isLoading" class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card shadow-lg">
+        <!-- En-tête -->
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="bi bi-person-circle me-2"></i>
+            Détails de l'Utilisateur
+          </h3>
+        </div>
+
+        <div class="card-body p-4">
+          <!-- Avatar et informations principales -->
+          <div class="text-center mb-4">
+            <div class="user-avatar mb-3">
+              <i class="bi bi-person-circle display-1 text-primary"></i>
+            </div>
+            <h4 class="mb-2">{{ user.prenom }} {{ user.nom }}</h4>
+            <span [class]="'badge ' + getRoleBadgeClass(user.role) + ' fs-6'">
+              <i [class]="'bi ' + getRoleIcon(user.role) + ' me-1'"></i>
+              {{ roleLabels[user.role] }}
+            </span>
+          </div>
+
+          <hr>
+
+          <!-- Informations détaillées -->
+          <div class="row mt-4">
+            <div class="col-md-6 mb-3">
+              <div class="info-box p-3">
+                <label class="text-muted small mb-1">
+                  <i class="bi bi-hash me-1"></i>
+                  ID Utilisateur
+                </label>
+                <p class="mb-0 fw-bold">#{{ user.id }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="info-box p-3">
+                <label class="text-muted small mb-1">
+                  <i class="bi bi-envelope-fill me-1"></i>
+                  Adresse Email
+                </label>
+                <p class="mb-0 fw-bold">{{ user.email }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="info-box p-3">
+                <label class="text-muted small mb-1">
+                  <i class="bi bi-person-fill me-1"></i>
+                  Nom
+                </label>
+                <p class="mb-0 fw-bold">{{ user.nom }}</p>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="info-box p-3">
+                <label class="text-muted small mb-1">
+                  <i class="bi bi-person-fill me-1"></i>
+                  Prénom
+                </label>
+                <p class="mb-0 fw-bold">{{ user.prenom }}</p>
+              </div>
+            </div>
+
+            <div class="col-12 mb-3">
+              <div class="info-box p-3">
+                <label class="text-muted small mb-1">
+                  <i class="bi bi-person-badge-fill me-1"></i>
+                  Rôle et Permissions
+                </label>
+                <p class="mb-0 fw-bold">
+                  {{ roleLabels[user.role] }}
+                </p>
+                <small class="text-muted">
+                  <span *ngIf="user.role === 'ADMIN'">
+                    Accès complet à toutes les fonctionnalités du système
+                  </span>
+                  <span *ngIf="user.role === 'DOCTORANT'">
+                    Étudiant en doctorat avec accès aux inscriptions et soutenances
+                  </span>
+                  <span *ngIf="user.role === 'DIRECTEUR'">
+                    Directeur de thèse avec accès à la supervision des doctorants
+                  </span>
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+            <button class="btn btn-outline-secondary" (click)="goBack()">
+              <i class="bi bi-arrow-left me-1"></i>
+              Retour
+            </button>
+            <button class="btn btn-primary" routerLink="/users">
+              <i class="bi bi-list-ul me-1"></i>
+              Voir tous les utilisateurs
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,276 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- En-tête -->
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Créer un Nouvel Utilisateur
+          </h3>
+        </div>
+
+        <div class="card-body p-4">
+          <!-- Messages de succès/erreur -->
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            {{ successMessage }}
+          </div>
+
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+
+          <!-- Formulaire -->
+          <form (ngSubmit)="onSubmit()" #userForm="ngForm">
+
+            <!-- Section: Informations Personnelles -->
+            <div class="section-title mb-3">
+              <h5>
+                <i class="bi bi-person-vcard me-2"></i>
+                Informations Personnelles
+              </h5>
+              <hr>
+            </div>
+
+            <div class="row mb-3">
+              <!-- Nom -->
+              <div class="col-md-6">
+                <label for="nom" class="form-label">
+                  Nom <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-person"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="nom"
+                    name="nom"
+                    [(ngModel)]="user.nom"
+                    required
+                    placeholder="Entrez le nom"
+                    #nom="ngModel">
+                </div>
+                <div *ngIf="nom.invalid && nom.touched" class="text-danger small mt-1">
+                  Le nom est obligatoire
+                </div>
+              </div>
+
+              <!-- Prénom -->
+              <div class="col-md-6">
+                <label for="prenom" class="form-label">
+                  Prénom <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-person"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="prenom"
+                    name="prenom"
+                    [(ngModel)]="user.prenom"
+                    required
+                    placeholder="Entrez le prénom"
+                    #prenom="ngModel">
+                </div>
+                <div *ngIf="prenom.invalid && prenom.touched" class="text-danger small mt-1">
+                  Le prénom est obligatoire
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+              <label for="email" class="form-label">
+                Email <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-envelope"></i>
+                </span>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="email"
+                  name="email"
+                  [(ngModel)]="user.email"
+                  required
+                  email
+                  placeholder="exemple@université.fr"
+                  #email="ngModel">
+              </div>
+              <div *ngIf="email.invalid && email.touched" class="text-danger small mt-1">
+                <span *ngIf="email.errors?.['required']">L'email est obligatoire</span>
+                <span *ngIf="email.errors?.['email']">Format d'email invalide</span>
+              </div>
+            </div>
+
+            <!-- Section: Sécurité -->
+            <div class="section-title mb-3 mt-4">
+              <h5>
+                <i class="bi bi-shield-lock me-2"></i>
+                Sécurité
+              </h5>
+              <hr>
+            </div>
+
+            <div class="row mb-3">
+              <!-- Mot de passe -->
+              <div class="col-md-6">
+                <label for="password" class="form-label">
+                  Mot de passe <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-key"></i>
+                  </span>
+                  <input
+                    [type]="showPassword ? 'text' : 'password'"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    [(ngModel)]="user.password"
+                    required
+                    minlength="6"
+                    placeholder="Minimum 6 caractères"
+                    #password="ngModel">
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    (click)="togglePasswordVisibility('password')">
+                    <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                  </button>
+                </div>
+                <div *ngIf="password.invalid && password.touched" class="text-danger small mt-1">
+                  <span *ngIf="password.errors?.['required']">Le mot de passe est obligatoire</span>
+                  <span *ngIf="password.errors?.['minlength']">Minimum 6 caractères requis</span>
+                </div>
+              </div>
+
+              <!-- Confirmation mot de passe -->
+              <div class="col-md-6">
+                <label for="confirmPassword" class="form-label">
+                  Confirmer le mot de passe <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-key-fill"></i>
+                  </span>
+                  <input
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    class="form-control"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    [(ngModel)]="confirmPassword"
+                    required
+                    placeholder="Confirmez le mot de passe"
+                    #confirmPass="ngModel">
+                  <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    (click)="togglePasswordVisibility('confirm')">
+                    <i [class]="showConfirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                  </button>
+                </div>
+                <div *ngIf="confirmPass.touched && user.password !== confirmPassword" class="text-danger small mt-1">
+                  Les mots de passe ne correspondent pas
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Rôle -->
+            <div class="section-title mb-3 mt-4">
+              <h5>
+                <i class="bi bi-person-badge me-2"></i>
+                Rôle et Permissions
+              </h5>
+              <hr>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">
+                Sélectionner un rôle <span class="text-danger">*</span>
+              </label>
+
+              <div class="role-selection">
+                <div *ngFor="let role of roles" class="form-check role-option p-3 mb-2">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    [id]="role"
+                    name="role"
+                    [value]="role"
+                    [(ngModel)]="user.role"
+                    required>
+                  <label class="form-check-label w-100" [for]="role">
+                    <div class="d-flex align-items-center">
+                      <div class="me-3">
+                        <i
+                          class="bi role-icon"
+                          [class.bi-shield-fill-check]="role === 'ADMIN'"
+                          [class.bi-mortarboard-fill]="role === 'DOCTORANT'"
+                          [class.bi-person-badge-fill]="role === 'DIRECTEUR'"
+                          [class.text-danger]="role === 'ADMIN'"
+                          [class.text-primary]="role === 'DOCTORANT'"
+                          [class.text-success]="role === 'DIRECTEUR'">
+                        </i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <strong>{{ roleLabels[role] }}</strong>
+                        <p class="mb-0 small text-muted">{{ getRoleDescription(role) }}</p>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="resetForm()"
+                [disabled]="isSubmitting">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                Réinitialiser
+              </button>
+
+              <div>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger me-2"
+                  routerLink="/users"
+                  [disabled]="isSubmitting">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Annuler
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="!userForm.form.valid || isSubmitting || user.password !== confirmPassword">
+                  <span *ngIf="!isSubmitting">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Créer l'utilisateur
+                  </span>
+                  <span *ngIf="isSubmitting">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Création en cours...
+                  </span>
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
