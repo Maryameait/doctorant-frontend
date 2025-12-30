@@ -1,0 +1,194 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Nouvelle Demande de Soutenance
+          </h3>
+        </div>
+
+        <div class="card-body p-4">
+          <!-- Messages -->
+          <div *ngIf="successMessage" class="alert alert-success">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            {{ successMessage }}
+          </div>
+
+          <div *ngIf="errorMessage" class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+          </div>
+
+          <!-- Formulaire -->
+          <form (ngSubmit)="onSubmit()" #demandeForm="ngForm">
+
+            <!-- Sélection du doctorant -->
+            <div class="mb-4">
+              <label for="doctorant" class="form-label">
+                Doctorant <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select"
+                id="doctorant"
+                name="doctorantId"
+                [(ngModel)]="demande.doctorantId"
+                required>
+                <option [value]="0">Sélectionnez un doctorant</option>
+                <option *ngFor="let doctorant of doctorants" [value]="doctorant.id">
+                  {{ doctorant.prenom }} {{ doctorant.nom }} ({{ doctorant.email }})
+                </option>
+              </select>
+            </div>
+
+            <!-- Prérequis -->
+            <h5 class="mb-3">
+              <i class="bi bi-check2-square me-2"></i>
+              Prérequis
+            </h5>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="publications" class="form-label">
+                  Nombre de publications <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="publications"
+                  name="nombrePublications"
+                  [(ngModel)]="demande.nombrePublications"
+                  min="0"
+                  required>
+                <small class="text-muted">Minimum requis : 1</small>
+              </div>
+
+              <div class="col-md-6">
+                <label for="credits" class="form-label">
+                  Crédits de formation <span class="text-danger">*</span>
+                </label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="credits"
+                  name="creditsFormation"
+                  [(ngModel)]="demande.creditsFormation"
+                  min="0"
+                  required>
+                <small class="text-muted">Minimum requis : 60</small>
+              </div>
+            </div>
+
+            <!-- Documents -->
+            <h5 class="mb-3 mt-4">
+              <i class="bi bi-file-earmark-arrow-up me-2"></i>
+              Documents à fournir
+            </h5>
+
+            <div class="mb-3">
+              <label for="demandeManuscrite" class="form-label">
+                Demande manuscrite (URL) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="demandeManuscrite"
+                name="demandeManuscrite"
+                [(ngModel)]="demande.demandeManuscrite"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label for="rapportThese" class="form-label">
+                Rapport de thèse (URL) <span class="text-danger">*</span>
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="rapportThese"
+                name="rapportThese"
+                [(ngModel)]="demande.rapportThese"
+                required>
+            </div>
+
+            <div class="mb-3">
+              <label for="rapportAntiPlagiat" class="form-label">
+                Rapport anti-plagiat (URL)
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="rapportAntiPlagiat"
+                name="rapportAntiPlagiat"
+                [(ngModel)]="demande.rapportAntiPlagiat">
+            </div>
+
+            <div class="mb-3">
+              <label for="rapportPublications" class="form-label">
+                Rapport des publications (URL)
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="rapportPublications"
+                name="rapportPublications"
+                [(ngModel)]="demande.rapportPublications">
+            </div>
+
+            <div class="mb-3">
+              <label for="attestationsFormations" class="form-label">
+                Attestations de formations (URL)
+              </label>
+              <input
+                type="url"
+                class="form-control"
+                id="attestationsFormations"
+                name="attestationsFormations"
+                [(ngModel)]="demande.attestationsFormations">
+            </div>
+
+            <!-- Boutons -->
+            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="resetForm()"
+                [disabled]="isSubmitting">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                Réinitialiser
+              </button>
+
+              <div>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger me-2"
+                  routerLink="/soutenances"
+                  [disabled]="isSubmitting">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Annuler
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="!demandeForm.form.valid || isSubmitting">
+                  <span *ngIf="!isSubmitting">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Soumettre la demande
+                  </span>
+                  <span *ngIf="isSubmitting">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Envoi en cours...
+                  </span>
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

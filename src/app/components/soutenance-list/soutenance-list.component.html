@@ -1,0 +1,138 @@
+<div class="container mt-4">
+  <!-- En-tête -->
+  <div class="row mb-4">
+    <div class="col">
+      <h2 class="page-title">
+        <i class="bi bi-clipboard-check me-2"></i>
+        Gestion des Soutenances
+      </h2>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-primary" routerLink="/soutenances/new">
+        <i class="bi bi-plus-circle me-2"></i>
+        Nouvelle Demande
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par doctorant ou lieu..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()">
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <select
+            class="form-select"
+            [(ngModel)]="selectedStatut"
+            (change)="onStatutFilterChange()">
+            <option value="ALL">Tous les statuts</option>
+            <option *ngFor="let statut of statuts" [value]="statut">
+              {{ statutLabels[statut] }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <button
+            class="btn btn-outline-primary w-100"
+            (click)="loadSoutenances()"
+            [disabled]="isLoading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chargement -->
+  <div *ngIf="isLoading" class="text-center my-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Erreur -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Liste -->
+  <div *ngIf="!isLoading && !errorMessage">
+    <div class="alert alert-info" *ngIf="filteredSoutenances.length > 0">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      {{ filteredSoutenances.length }} soutenance(s) trouvée(s)
+    </div>
+
+    <div *ngIf="filteredSoutenances.length === 0" class="text-center my-5">
+      <i class="bi bi-inbox display-1 text-muted"></i>
+      <p class="mt-3">Aucune soutenance trouvée</p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+      <div class="col" *ngFor="let soutenance of filteredSoutenances">
+        <div class="card soutenance-card h-100 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+              <span [class]="'badge ' + getStatutBadgeClass(soutenance.statut)">
+                {{ statutLabels[soutenance.statut] }}
+              </span>
+              <span class="text-muted small">#{{ soutenance.id }}</span>
+            </div>
+
+            <h5 class="card-title">
+              <i class="bi bi-person-circle me-2"></i>
+              {{ soutenance.prenomDoctorant }} {{ soutenance.nomDoctorant }}
+            </h5>
+
+            <div class="soutenance-info">
+              <p *ngIf="soutenance.dateSoutenance" class="mb-2">
+                <i class="bi bi-calendar-event me-2"></i>
+                <small>{{ soutenance.dateSoutenance | date:'dd/MM/yyyy HH:mm' }}</small>
+              </p>
+              <p *ngIf="soutenance.lieu" class="mb-2">
+                <i class="bi bi-geo-alt-fill me-2"></i>
+                <small>{{ soutenance.lieu }}</small>
+              </p>
+              <p class="mb-2">
+                <i class="bi bi-people-fill me-2"></i>
+                <small>{{ soutenance.jury?.length || 0 }} membre(s) du jury</small>
+              </p>
+            </div>
+          </div>
+
+          <div class="card-footer bg-transparent">
+            <div class="btn-group w-100">
+              <button
+                class="btn btn-outline-primary btn-sm"
+                [routerLink]="['/soutenances', soutenance.id]">
+                <i class="bi bi-eye-fill me-1"></i>
+                Détails
+              </button>
+              <button
+                class="btn btn-outline-danger btn-sm"
+                (click)="deleteSoutenance(soutenance.id!)">
+                <i class="bi bi-trash-fill me-1"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
